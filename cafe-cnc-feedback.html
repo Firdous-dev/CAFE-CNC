@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CAFE CNC — Tell us about your visit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crimson:#C41230;
+    --crimson-dark:#8A0C22;
+    --crimson-soft:#F6DCE0;
+    --cream:#FBF6EF;
+    --cream-deep:#F3E9DC;
+    --charcoal:#2A211D;
+    --charcoal-soft:#6B5F58;
+    --gold:#CC9A48;
+    --white:#FFFFFF;
+    --line:#E7DDD0;
+    --radius-lg:22px;
+    --radius-md:16px;
+    --radius-sm:10px;
+    --shadow-card:0 2px 10px rgba(42,33,29,0.06), 0 10px 30px rgba(42,33,29,0.05);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, var(--cream-deep), var(--cream) 55%);
+    color:var(--charcoal);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Fraunces', serif; margin:0; font-weight:600; letter-spacing:-0.01em;}
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    padding:0 20px;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px; border-radius:6px;}
+
+  /* ---------- Header / brand ---------- */
+  .brandbar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:18px 2px 6px;
+  }
+  .brandmark{
+    width:36px;height:36px;border-radius:50%;
+    background:var(--crimson);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    box-shadow:0 4px 12px rgba(196,18,48,0.25);
+  }
+  .brandmark svg{width:20px;height:20px;}
+  .brandname{font-family:'Fraunces', serif; font-weight:700; font-size:15px; letter-spacing:0.02em;}
+  .brandtag{font-size:10px; letter-spacing:0.14em; color:var(--charcoal-soft); text-transform:uppercase; margin-top:1px;}
+
+  /* ---------- Progress ---------- */
+  .progresswrap{padding:4px 2px 18px;}
+  .progresslabel{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:12px; color:var(--charcoal-soft); margin-bottom:8px;
+  }
+  .beans{display:flex; gap:5px;}
+  .bean{
+    width:8px;height:8px;border-radius:50% 50% 50% 4px;
+    background:var(--line);
+    transform:rotate(-45deg);
+    transition:background .35s var(--ease), transform .35s var(--ease);
+  }
+  .bean.filled{background:var(--crimson);}
+  .bean.current{transform:rotate(-45deg) scale(1.35);}
+
+  /* ---------- Screens ---------- */
+  .screens{flex:1; position:relative; padding-bottom:24px;}
+  .screen{
+    display:none;
+    animation:rise .45s var(--ease);
+  }
+  .screen.active{display:block;}
+  @keyframes rise{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{
+    font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--crimson);
+    font-weight:600; margin-bottom:10px; display:block;
+  }
+  .q-title{font-size:25px; line-height:1.22; margin-bottom:6px;}
+  .q-sub{font-size:14.5px; color:var(--charcoal-soft); margin-bottom:22px; line-height:1.5;}
+
+  /* ---------- Welcome screen ---------- */
+  .welcome{padding-top:8px; text-align:center;}
+  .steamwrap{
+    position:relative; width:120px; height:130px; margin:6px auto 8px;
+  }
+  .cupbig{
+    position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:78px;height:78px;border-radius:50%;
+    background:var(--crimson);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 26px rgba(196,18,48,0.28);
+  }
+  .cupbig svg{width:42px;height:42px;}
+  .wisp{
+    position:absolute; width:3px; border-radius:3px;
+    background:linear-gradient(to top, rgba(204,154,72,0), var(--gold));
+    opacity:.55;
+    animation:steam 3.2s ease-in-out infinite;
+  }
+  .wisp.w1{left:44px; top:0; height:46px; animation-delay:0s;}
+  .wisp.w2{left:60px; top:6px; height:38px; animation-delay:.7s;}
+  .wisp.w3{left:74px; top:2px; height:42px; animation-delay:1.4s;}
+  @keyframes steam{
+    0%{transform:translateY(10px) scaleY(.7); opacity:0;}
+    35%{opacity:.55;}
+    100%{transform:translateY(-22px) scaleY(1.1); opacity:0;}
+  }
+  .welcome h1{font-size:30px; margin-top:6px;}
+  .welcome .q-sub{margin-bottom:6px;}
+  .timepill{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--white); border:1px solid var(--line);
+    padding:7px 14px; border-radius:100px; font-size:13px; color:var(--charcoal-soft);
+    margin:14px 0 26px;
+  }
+  .microcopy{font-size:12.5px; color:var(--charcoal-soft); margin-top:12px;}
+
+  /* ---------- Buttons ---------- */
+  
+  .btn-primary{
+    width:100%; border:none; cursor:pointer;
+    background:var(--crimson); color:var(--white);
+    font-size:16px; font-weight:600;
+    padding:16px 20px; border-radius:100px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    box-shadow:0 10px 24px rgba(196,18,48,0.28);
+    transition:transform .15s var(--ease), box-shadow .15s var(--ease), opacity .15s;
+    min-height:52px;
+  }
+  .btn-primary:active{transform:scale(.98);}
+  .btn-primary:disabled{opacity:.45; cursor:not-allowed; box-shadow:none;}
+  .btn-ghost{
+    width:100%; border:none; background:transparent; cursor:pointer;
+    color:var(--charcoal-soft); font-size:14px; font-weight:600;
+    padding:12px; text-align:center;
+  }
+  .navrow{display:flex; gap:10px; margin-top:22px;}
+  .btn-back{
+    flex:0 0 auto; border:1px solid var(--line); background:var(--white);
+    color:var(--charcoal); border-radius:100px; padding:0 18px;
+    font-size:14px; font-weight:600; cursor:pointer; min-height:52px;
+  }
+
+  /* ---------- Option cards (emoji / choice) ---------- */
+  .optgrid{display:flex; flex-direction:column; gap:10px;}
+  .optcard{
+    display:flex; align-items:center; gap:14px;
+    background:var(--white); border:1.5px solid var(--line);
+    border-radius:var(--radius-md); padding:14px 16px;
+    cursor:pointer; text-align:left; width:100%;
+    font-size:15.5px; font-weight:600; color:var(--charcoal);
+    min-height:44px;
+    transition:border-color .15s, background .15s, transform .1s;
+  }
+  .optcard .emoji{font-size:26px; line-height:1;}
+  .optcard:hover{border-color:#D8B9A0;}
+  .optcard:active{transform:scale(.985);}
+  .optcard.selected{border-color:var(--crimson); background:var(--crimson-soft);}
+  .optcard .check{
+    margin-left:auto; width:22px; height:22px; border-radius:50%;
+    border:1.5px solid var(--line); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .optcard.selected .check{background:var(--crimson); border-color:var(--crimson);}
+  .optcard.selected .check svg{display:block;}
+  .optcard .check svg{display:none; width:12px; height:12px;}
+
+  .gridtwo{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .gridtwo .optcard{flex-direction:column; align-items:flex-start; gap:8px;}
+  .gridtwo .optcard .emoji{font-size:24px;}
+
+  /* ---------- Stars ---------- */
+  .starblock{
+    background:var(--white); border:1.5px solid var(--line); border-radius:var(--radius-md);
+    padding:16px; margin-bottom:12px;
+  }
+  .starblock .starlabel{font-size:14.5px; font-weight:600; margin-bottom:10px;}
+  .stars{display:flex; gap:6px;}
+  .star{
+    background:none; border:none; cursor:pointer; padding:4px; font-size:30px;
+    line-height:1; color:var(--line); transition:transform .1s, color .15s;
+    min-width:44px; min-height:44px;
+  }
+  .star.on{color:var(--gold);}
+  .star:active{transform:scale(1.15);}
+
+  /* ---------- Textarea ---------- */
+  textarea{
+    width:100%; border:1.5px solid var(--line); border-radius:var(--radius-md);
+    padding:14px; font-size:15px; font-family:inherit; color:var(--charcoal);
+    resize:vertical; min-height:110px; background:var(--white);
+  }
+  textarea:focus{border-color:var(--crimson);}
+  .charcount{font-size:12px; color:var(--charcoal-soft); text-align:right; margin-top:6px;}
+  .fieldlabel{font-size:13px; font-weight:600; color:var(--charcoal-soft); margin:0 0 8px;}
+  input[type="text"], input[type="tel"], input[type="email"]{
+    width:100%; border:1.5px solid var(--line); border-radius:var(--radius-sm);
+    padding:13px 14px; font-size:15px; font-family:inherit; background:var(--white); color:var(--charcoal);
+  }
+  input:focus{border-color:var(--crimson);}
+  .field{margin-bottom:14px;}
+
+  /* ---------- NPS ---------- */
+  .npswrap{background:var(--white); border:1.5px solid var(--line); border-radius:var(--radius-md); padding:18px 16px;}
+  .npsscale{display:flex; gap:5px; margin:14px 0 8px; flex-wrap:wrap;}
+  .npsnum{
+    flex:1 1 8%; min-width:26px; height:40px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--white); font-weight:600; font-size:13px; cursor:pointer; color:var(--charcoal);
+  }
+  .npsnum.selected{background:var(--crimson); color:var(--white); border-color:var(--crimson);}
+  .npsends{display:flex; justify-content:space-between; font-size:11.5px; color:var(--charcoal-soft);}
+
+  /* ---------- honeypot ---------- */
+  .hp{position:absolute; left:-9999px; opacity:0; height:0; width:0; overflow:hidden;}
+
+  /* ---------- Thank you ---------- */
+  .thankyou{text-align:center; padding-top:18px; position:relative; overflow:visible;}
+  .heart{position:absolute; font-size:18px; opacity:0; animation:floatup 2.6s ease-in forwards;}
+  @keyframes floatup{
+    0%{opacity:0; transform:translateY(0) scale(.6) rotate(0deg);}
+    12%{opacity:.9;}
+    100%{opacity:0; transform:translateY(-220px) scale(1) rotate(18deg);}
+  }
+  .ty-badge{
+    width:74px; height:74px; border-radius:50%; background:var(--crimson);
+    display:flex; align-items:center; justify-content:center; margin:10px auto 18px;
+    box-shadow:0 10px 26px rgba(196,18,48,0.28);
+  }
+  .ty-badge svg{width:34px; height:34px;}
+  .thankyou h1{font-size:27px; margin-bottom:8px;}
+  .thankyou p{color:var(--charcoal-soft); font-size:14.5px; line-height:1.55; margin:0 0 4px;}
+
+  /* ---------- misc ---------- */
+  .privacy{font-size:11.5px; color:var(--charcoal-soft); line-height:1.5; text-align:center; margin-top:14px;}
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:var(--charcoal); color:var(--white); padding:11px 18px; border-radius:100px;
+    font-size:13.5px; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+    max-width:88%; text-align:center; z-index:50;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .footer-space{height:10px;}
+  ::selection{background:var(--crimson-soft);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Feedback is delivered by FormSubmit to firdoskakar975@gmail.com -->
+  <form action="https://formsubmit.co/firdoskakar975@gmail.com"
+        method="POST"
+        id="feedbackForm" onsubmit="return false;">
+
+  <!-- FormSubmit configuration -->
+  <input type="hidden" name="_subject" value="CAFE CNC — New Customer Feedback">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_next" value="">
+  <input type="hidden" name="submission_source" value="CAFE CNC Feedback Form">
+
+  <div class="brandbar">
+    <div class="brandmark">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 9h13a1 1 0 0 1 1 1v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-3a1 1 0 0 1 1-1Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 10.5h1.5a2 2 0 0 1 0 4H18" stroke="#fff" stroke-width="1.6"/><path d="M8.5 4.5c-.6.7-.6 1.3 0 2M11.5 4.5c-.6.7-.6 1.3 0 2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <div class="brandname">CAFE CNC</div>
+      <div class="brandtag">Bites · Bliss · Brews</div>
+    </div>
+  </div>
+
+  <div class="progresswrap" id="progresswrap" style="display:none;">
+    <div class="progresslabel">
+      <span id="stepLabel">Step 1 of 6</span>
+      <span id="stepPct">15%</span>
+    </div>
+    <div class="beans" id="beans"></div>
+  </div>
+
+  <div class="screens">
+
+    <!-- 0: WELCOME -->
+    <section class="screen active" id="screen-welcome">
+      <div class="welcome">
+        <div class="steamwrap">
+          <div class="wisp w1"></div><div class="wisp w2"></div><div class="wisp w3"></div>
+          <div class="cupbig">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 9h13a1 1 0 0 1 1 1v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-3a1 1 0 0 1 1-1Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 10.5h1.5a2 2 0 0 1 0 4H18" stroke="#fff" stroke-width="1.6"/></svg>
+          </div>
+        </div>
+        <h1>How was your experience today?</h1>
+        <p class="q-sub">Your feedback helps us make your next visit at CAFE CNC even better.</p>
+        <span class="timepill">⏱ Takes about 60 seconds</span>
+        <button type="button" class="btn-primary" onclick="goTo('overall')">Share My Experience →</button>
+        <p class="microcopy">No long survey. Just your honest opinion.</p>
+      </div>
+    </section>
+
+    <!-- 1: OVERALL -->
+    <section class="screen" id="screen-overall">
+      <span class="eyebrow">About today's visit</span>
+      <h2 class="q-title">How was your experience at CAFE CNC today?</h2>
+      <p class="q-sub">Pick the one that fits best.</p>
+      <div class="optgrid" id="overallOptions"></div>
+    </section>
+
+    <!-- 2: PURPOSE -->
+    <section class="screen" id="screen-purpose">
+      <span class="eyebrow">Quick question</span>
+      <h2 class="q-title">What did you visit us for today?</h2>
+      <p class="q-sub">Choose all that apply.</p>
+      <div class="gridtwo" id="purposeOptions"></div>
+      <div class="navrow">
+        <button type="button" class="btn-back" onclick="goTo('overall')" aria-label="Back">←</button>
+        <button type="button" class="btn-primary" id="purposeContinue" onclick="goTo('categories')" disabled>Continue</button>
+      </div>
+    </section>
+
+    <!-- 3: CATEGORIES + dynamic stars -->
+    <section class="screen" id="screen-categories">
+      <span class="eyebrow">Tell us more</span>
+      <h2 class="q-title">Tell us what stood out.</h2>
+      <p class="q-sub">Pick any that apply — we'll only ask about those.</p>
+      <div class="gridtwo" id="categoryOptions"></div>
+      <div id="starContainer" style="margin-top:16px;"></div>
+      <div class="navrow">
+        <button type="button" class="btn-back" onclick="goTo('purpose')" aria-label="Back">←</button>
+        <button type="button" class="btn-primary" id="categoriesContinue" onclick="goTo('followup')">Continue</button>
+      </div>
+    </section>
+
+    <!-- 4: PERSONALIZED FOLLOW-UP -->
+    <section class="screen" id="screen-followup">
+      <span class="eyebrow" id="followupEyebrow">Good to know</span>
+      <h2 class="q-title" id="followupMsg">We're glad you enjoyed it! ❤️</h2>
+      <p class="q-sub" id="followupQ">What did you like most?</p>
+      <div class="gridtwo" id="followupOptions"></div>
+      <div class="navrow">
+        <button type="button" class="btn-back" onclick="goTo('categories')" aria-label="Back">←</button>
+        <button type="button" class="btn-primary" onclick="goTo('open')">Continue</button>
+      </div>
+    </section>
+
+    <!-- 5: OPEN FEEDBACK -->
+    <section class="screen" id="screen-open">
+      <span class="eyebrow">Optional</span>
+      <h2 class="q-title">Anything you'd like us to know?</h2>
+      <p class="q-sub">Loved something? Disappointed by something? Tell us in your own words.</p>
+      <textarea id="openText" maxlength="500" placeholder="Tell us what you loved, what disappointed you, or what you'd like us to improve..." oninput="updateCharCount()"></textarea>
+      <div class="charcount"><span id="charCount">0</span>/500</div>
+      <div class="navrow">
+        <button type="button" class="btn-back" onclick="goTo('followup')" aria-label="Back">←</button>
+        <button type="button" class="btn-primary" onclick="goTo('revisit')">Continue</button>
+      </div>
+    </section>
+
+    <!-- 6: REVISIT + NPS -->
+    <section class="screen" id="screen-revisit">
+      <span class="eyebrow">Almost done</span>
+      <h2 class="q-title">Would you visit CAFE CNC again?</h2>
+      <div class="gridtwo" id="revisitOptions" style="margin-bottom:22px;"></div>
+
+      <h2 class="q-title" style="font-size:20px;">Would you recommend us to a friend?</h2>
+      <div class="npswrap">
+        <div class="npsscale" id="npsScale"></div>
+        <div class="npsends"><span>0 — Not likely</span><span>10 — Extremely likely</span></div>
+      </div>
+      <div class="navrow">
+        <button type="button" class="btn-back" onclick="goTo('open')" aria-label="Back">←</button>
+        <button type="button" class="btn-primary" id="revisitContinue" onclick="goTo('contact')" disabled>Continue</button>
+      </div>
+    </section>
+
+    <!-- 7: CONTACT -->
+    <section class="screen" id="screen-contact">
+      <span class="eyebrow">Last step</span>
+      <h2 class="q-title">Want us to follow up?</h2>
+      <p class="q-sub">If you'd like us to respond to your feedback, leave your contact details.</p>
+
+      <div class="field">
+        <p class="fieldlabel">Name — Optional</p>
+        <input type="text" id="cName" placeholder="Your name" autocomplete="name">
+      </div>
+      <div class="field">
+        <p class="fieldlabel">Phone / WhatsApp — Optional</p>
+        <input type="tel" id="cPhone" placeholder="03XX XXXXXXX" autocomplete="tel">
+      </div>
+      <div class="field">
+        <p class="fieldlabel">Email — Optional</p>
+        <input type="email" id="cEmail" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <!-- honeypot -->
+      <div class="hp"><label for="website">Website</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+      <p class="privacy">Your feedback helps us improve CAFE CNC. Contact details are optional and will only be used if you ask us to follow up.</p>
+
+      <div class="navrow">
+        <button type="button" class="btn-back" onclick="goTo('revisit')" aria-label="Back">←</button>
+        <button type="button" class="btn-primary" id="submitBtn" onclick="submitFeedback()">Send Feedback</button>
+      </div>
+    </section>
+
+    <!-- 8: THANK YOU -->
+    <section class="screen" id="screen-thankyou">
+      <div class="thankyou" id="thankyouWrap">
+        <div class="ty-badge">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h1>❤️ Thank You!</h1>
+        <p>Your feedback has been received.</p>
+        <p>Every response helps CAFE CNC improve the experience for our customers.</p>
+        <div class="navrow" style="margin-top:26px;">
+          <button type="button" class="btn-primary" onclick="resetForm()">Done ✓</button>
+        </div>
+        <button type="button" class="btn-ghost" onclick="resetForm()">Visit Again ☕</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- State ---------------- */
+const state = {
+  overall: null,           // excellent|good|okay|notgreat|poor
+  purpose: [],              // multi
+  categories: [],           // multi
+  ratings: {},               // {food:5, drinks:4, service:..., cleanliness:..., atmosphere:..., waiting:..., value:...}
+  followup: [],              // liked-most OR improve, multi
+  openText: '',
+  revisit: null,
+  nps: null,
+  name: '', phone: '', email: ''
+};
+
+const STEP_ORDER = ['welcome','overall','purpose','categories','followup','open','revisit','contact','thankyou'];
+// progress only counted over the meaningful steps (excludes welcome/thankyou)
+const PROGRESS_STEPS = ['overall','purpose','categories','followup','open','revisit','contact'];
+
+const CATEGORY_META = {
+  food:        {label:'Food & Taste',        emoji:'🍽️', q:'How was the food?'},
+  drinks:      {label:'Drinks',               emoji:'☕', q:'How were your drinks?'},
+  service:     {label:'Service',              emoji:'👨‍🍳', q:'How did our team do?'},
+  cleanliness: {label:'Cleanliness',          emoji:'🧼', q:'How would you rate the cleanliness?'},
+  seating:     {label:'Seating & Comfort',    emoji:'🪑', q:'How comfortable was the seating?'},
+  atmosphere:  {label:'Atmosphere',           emoji:'🎵', q:'How did you like the atmosphere?'},
+  value:       {label:'Value for Money',      emoji:'💰', q:'How was the value for money?'},
+  waiting:     {label:'Waiting Time',         emoji:'⏱️', q:'How was the waiting time?'}
+};
+
+/* ---------------- Init: build option grids ---------------- */
+function buildOverall(){
+  const opts = [
+    {v:'excellent', e:'😍', l:'Excellent'},
+    {v:'good',       e:'😊', l:'Good'},
+    {v:'okay',        e:'😐', l:'Okay'},
+    {v:'notgreat',    e:'😕', l:'Not great'},
+    {v:'poor',        e:'😞', l:'Poor'}
+  ];
+  const c = document.getElementById('overallOptions');
+  c.innerHTML = opts.map(o => `
+    <button type="button" class="optcard" data-v="${o.v}" onclick="selectOverall('${o.v}')">
+      <span class="emoji">${o.e}</span><span>${o.l}</span>
+      <span class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>`).join('');
+}
+function selectOverall(v){
+  state.overall = v;
+  markSelected('overallOptions', v);
+  showToast(v==='excellent'||v==='good' ? "Lovely to hear! 🎉" : v==='okay' ? "Got it, thanks!" : "Thanks for being honest.");
+  setTimeout(()=>goTo('purpose'), 420);
+}
+
+function buildPurpose(){
+  const opts = [
+    {v:'coffee', e:'☕', l:'Coffee / Drinks'},
+    {v:'breakfast', e:'🍳', l:'Breakfast'},
+    {v:'lunchdinner', e:'🍽️', l:'Lunch / Dinner'},
+    {v:'takeaway', e:'🥡', l:'Takeaway'},
+    {v:'family', e:'👨‍👩‍👧', l:'Family / Friends'},
+    {v:'other', e:'📍', l:'Other'}
+  ];
+  const c = document.getElementById('purposeOptions');
+  c.innerHTML = opts.map(o=>`
+    <button type="button" class="optcard" data-v="${o.v}" onclick="togglePurpose('${o.v}')">
+      <span class="emoji">${o.e}</span><span>${o.l}</span>
+    </button>`).join('');
+}
+function togglePurpose(v){
+  toggleInArray(state.purpose, v);
+  markMultiSelected('purposeOptions', state.purpose);
+  document.getElementById('purposeContinue').disabled = state.purpose.length===0;
+}
+
+function buildCategories(){
+  const c = document.getElementById('categoryOptions');
+  c.innerHTML = Object.entries(CATEGORY_META).map(([k,m])=>`
+    <button type="button" class="optcard" data-v="${k}" onclick="toggleCategory('${k}')">
+      <span class="emoji">${m.emoji}</span><span>${m.label}</span>
+    </button>`).join('');
+}
+function toggleCategory(k){
+  toggleInArray(state.categories, k);
+  markMultiSelected('categoryOptions', state.categories);
+  renderStars();
+}
+function renderStars(){
+  const wrap = document.getElementById('starContainer');
+  if(state.categories.length===0){ wrap.innerHTML=''; return; }
+  wrap.innerHTML = state.categories.map(k=>{
+    const m = CATEGORY_META[k];
+    const val = state.ratings[k] || 0;
+    const stars = [1,2,3,4,5].map(n=>`<button type="button" class="star ${n<=val?'on':''}" aria-label="${n} star" onclick="setRating('${k}',${n})">★</button>`).join('');
+    return `<div class="starblock"><p class="starlabel">${m.q}</p><div class="stars">${stars}</div></div>`;
+  }).join('');
+}
+function setRating(k, n){
+  state.ratings[k] = n;
+  renderStars();
+}
+
+function buildFollowup(){
+  const positive = state.overall==='excellent' || state.overall==='good';
+  document.getElementById('followupEyebrow').textContent = positive ? "Good to know" : "We hear you";
+  document.getElementById('followupMsg').textContent = positive ? "We're glad you enjoyed it! ❤️" : "Thanks for telling us. We'd really like to improve.";
+  document.getElementById('followupQ').textContent = positive ? "What did you like most?" : "What could we have done better?";
+  const opts = positive ? [
+    {v:'food', e:'🍽️', l:'Food'},
+    {v:'drinks', e:'☕', l:'Drinks'},
+    {v:'staff', e:'👨‍🍳', l:'Staff'},
+    {v:'atmosphere', e:'🪑', l:'Atmosphere'},
+    {v:'overall', e:'💯', l:'Overall experience'},
+    {v:'everything', e:'✨', l:'Everything'}
+  ] : [
+    {v:'food', e:'🍽️', l:'Food'},
+    {v:'service', e:'👨‍🍳', l:'Service'},
+    {v:'waiting', e:'⏱️', l:'Waiting time'},
+    {v:'cleanliness', e:'🧼', l:'Cleanliness'},
+    {v:'atmosphere', e:'🎵', l:'Atmosphere'},
+    {v:'price', e:'💰', l:'Price / Value'}
+  ];
+  const c = document.getElementById('followupOptions');
+  c.innerHTML = opts.map(o=>`
+    <button type="button" class="optcard" data-v="${o.v}" onclick="toggleFollowup('${o.v}')">
+      <span class="emoji">${o.e}</span><span>${o.l}</span>
+    </button>`).join('');
+  markMultiSelected('followupOptions', state.followup);
+}
+function toggleFollowup(v){
+  toggleInArray(state.followup, v);
+  markMultiSelected('followupOptions', state.followup);
+}
+
+function buildRevisit(){
+  const opts = [
+    {v:'definitely', e:'❤️', l:'Definitely'},
+    {v:'probably', e:'👍', l:'Probably'},
+    {v:'maybe', e:'🤔', l:'Maybe'},
+    {v:'probablynot', e:'👎', l:'Probably not'}
+  ];
+  const c = document.getElementById('revisitOptions');
+  c.innerHTML = opts.map(o=>`
+    <button type="button" class="optcard" data-v="${o.v}" onclick="selectRevisit('${o.v}')">
+      <span class="emoji">${o.e}</span><span>${o.l}</span>
+    </button>`).join('');
+
+  const nps = document.getElementById('npsScale');
+  nps.innerHTML = Array.from({length:11}, (_,i)=>`<button type="button" class="npsnum" data-v="${i}" onclick="selectNps(${i})">${i}</button>`).join('');
+}
+function selectRevisit(v){
+  state.revisit = v;
+  markSelected('revisitOptions', v);
+  checkRevisitContinue();
+}
+function selectNps(n){
+  state.nps = n;
+  document.querySelectorAll('.npsnum').forEach(b=> b.classList.toggle('selected', Number(b.dataset.v)===n));
+  checkRevisitContinue();
+}
+function checkRevisitContinue(){
+  document.getElementById('revisitContinue').disabled = !(state.revisit && state.nps!==null);
+}
+
+/* ---------------- Helpers ---------------- */
+function toggleInArray(arr, v){
+  const i = arr.indexOf(v);
+  if(i>-1) arr.splice(i,1); else arr.push(v);
+}
+function markSelected(containerId, v){
+  document.querySelectorAll('#'+containerId+' .optcard').forEach(b=>{
+    b.classList.toggle('selected', b.dataset.v===v);
+  });
+}
+function markMultiSelected(containerId, arr){
+  document.querySelectorAll('#'+containerId+' .optcard').forEach(b=>{
+    b.classList.toggle('selected', arr.includes(b.dataset.v));
+  });
+}
+function updateCharCount(){
+  const t = document.getElementById('openText');
+  state.openText = t.value;
+  document.getElementById('charCount').textContent = t.value.length;
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1400);
+}
+
+/* ---------------- Navigation ---------------- */
+let current = 'welcome';
+function goTo(step){
+  document.getElementById('screen-'+current).classList.remove('active');
+  current = step;
+  document.getElementById('screen-'+step).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  updateProgress();
+  if(step==='followup') buildFollowup();
+}
+function updateProgress(){
+  const wrap = document.getElementById('progresswrap');
+  const idx = PROGRESS_STEPS.indexOf(current);
+  if(idx===-1){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  document.getElementById('stepLabel').textContent = `Step ${idx+1} of ${PROGRESS_STEPS.length}`;
+  document.getElementById('stepPct').textContent = Math.round(((idx+1)/PROGRESS_STEPS.length)*100)+'%';
+  const beans = document.getElementById('beans');
+  beans.innerHTML = PROGRESS_STEPS.map((s,i)=>`<span class="bean ${i<idx?'filled':''} ${i===idx?'filled current':''}"></span>`).join('');
+}
+
+/* ---------------- Submission ---------------- */
+function buildPayload(){
+  return {
+    submissionId: 'cnc_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+    date: new Date().toISOString().slice(0,10),
+    time: new Date().toTimeString().slice(0,8),
+    overallExperience: state.overall,
+    visitPurpose: state.purpose,
+    feedbackCategories: state.categories,
+    foodRating: state.ratings.food || null,
+    beverageRating: state.ratings.drinks || null,
+    serviceRating: state.ratings.service || null,
+    cleanlinessRating: state.ratings.cleanliness || null,
+    seatingRating: state.ratings.seating || null,
+    atmosphereRating: state.ratings.atmosphere || null,
+    waitingTimeRating: state.ratings.waiting || null,
+    valueForMoneyRating: state.ratings.value || null,
+    followupTags: state.followup,
+    openFeedback: state.openText || null,
+    revisitIntention: state.revisit,
+    recommendationScore: state.nps,
+    name: document.getElementById('cName').value || null,
+    phone: document.getElementById('cPhone').value || null,
+    email: document.getElementById('cEmail').value || null
+  };
+}
+
+let submitting = false;
+async function submitFeedback(){
+  if(submitting) return;
+
+  // Honeypot check — bots fill hidden fields.
+  if(document.getElementById('website').value){ return; }
+
+  if(!state.overall){
+    showToast('Please tell us about your overall experience.');
+    goTo('overall');
+    return;
+  }
+
+  submitting = true;
+
+  const btn = document.getElementById('submitBtn');
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Sending your feedback...';
+
+  const payload = buildPayload();
+
+  // Put the complete feedback payload into a normal FormSubmit field.
+  const form = document.getElementById('feedbackForm');
+
+  // Remove previously generated feedback fields so repeated attempts
+  // do not create duplicate fields.
+  form.querySelectorAll('.generated-feedback-field').forEach(el => el.remove());
+
+  Object.entries(payload).forEach(([key, value]) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = key;
+    input.value = Array.isArray(value) ? value.join(', ') : (value ?? '');
+    input.className = 'generated-feedback-field';
+    form.appendChild(input);
+  });
+
+  // Submit directly to FormSubmit without leaving the custom thank-you flow.
+  // FormSubmit returns an HTML response, so we submit through a hidden iframe.
+  let iframe = document.getElementById('formsubmitTarget');
+
+  if(!iframe){
+    iframe = document.createElement('iframe');
+    iframe.name = 'formsubmitTarget';
+    iframe.id = 'formsubmitTarget';
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+  }
+
+  form.target = 'formsubmitTarget';
+
+  try {
+    form.submit();
+
+    // FormSubmit receives the data in the background.
+    // Keep the user's custom thank-you screen.
+    setTimeout(() => {
+      submitting = false;
+      btn.disabled = false;
+      btn.textContent = original;
+      onSubmitSuccess();
+    }, 1200);
+
+  } catch(error) {
+    console.error('CAFE CNC feedback submission error:', error);
+    submitting = false;
+    btn.disabled = false;
+    btn.textContent = original;
+    showToast('Something went wrong. Please try again.');
+  }
+}
+function onSubmitSuccess(){
+  goTo('thankyou');
+  launchHearts();
+}
+function launchHearts(){
+  const wrap = document.getElementById('thankyouWrap');
+  const emojis = ['❤️','✨','☕'];
+  for(let i=0;i<10;i++){
+    const el = document.createElement('span');
+    el.className='heart';
+    el.textContent = emojis[i%emojis.length];
+    el.style.left = (10 + Math.random()*80) + '%';
+    el.style.top = '40px';
+    el.style.animationDelay = (Math.random()*0.6)+'s';
+    wrap.appendChild(el);
+    setTimeout(()=> el.remove(), 3000);
+  }
+}
+function resetForm(){
+  window.location.reload();
+}
+
+/* ---------------- Boot ---------------- */
+buildOverall();
+buildPurpose();
+buildCategories();
+buildRevisit();
+</script>
+</form>
+</body>
+</html>
